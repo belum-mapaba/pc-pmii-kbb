@@ -26,3 +26,23 @@ export function Tabel({ kepala, children }) {
     </div>
   )
 }
+
+export function Bar({ children }) {
+  return <div className="flex flex-wrap justify-end gap-2 print:hidden">{children}</div>
+}
+
+export function Hapus({ apa, tutup, ya }) {
+  return (
+    <Modal judul="Hapus data" tutup={tutup}>
+      <p className="mb-4 text-sm">Yakin ingin menghapus <b className="text-[#f59e0b]">{apa}</b>? Tidak bisa dibatalkan.</p>
+      <div className="flex justify-end gap-2"><button className={biasa} onClick={tutup}>Batal</button><button className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold" onClick={ya}>Hapus</button></div>
+    </Modal>
+  )
+}
+
+export function Aksi({ ubah, hapus }) {
+  return <>
+    <button aria-label="Ubah" className="p-2" onClick={ubah}>✎</button>
+    <button aria-label="Hapus" className="p-2 text-red-400" onClick={hapus}>🗑</button>
+  </>
+}

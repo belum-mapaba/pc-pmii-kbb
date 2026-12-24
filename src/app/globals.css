@@ -382,11 +382,3 @@ body{background:#0f172a}
 .dasbor button:active { transform: scale(.97) }
 @media (prefers-reduced-motion: reduce) { .dasbor * { animation: none !important; transition: none !important } }
 
-/* menu samping diciutkan: hanya ikon */
-@media (min-width: 768px) {
-  .dasbor aside.ciut nav button > span:not(:first-child), .dasbor aside.ciut nav button > svg,
-  .dasbor aside.ciut nav div div, .dasbor aside.ciut > div:first-child > div:last-child,
-  .dasbor aside.ciut > p, .dasbor aside.ciut > div:last-child > div { display: none }
-  .dasbor aside.ciut nav button { justify-content: center }
-  .dasbor aside.ciut > div:last-child { flex-direction: column }
-}
