@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import Pengaturan from '@/components/Pengaturan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
 
@@ -49,7 +50,8 @@ export default function Dashboard() {
   const menus = ['Dashboard',
     ...(aktif ? KONTEN : []),
     ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
-    ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : [])]
+    ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : []),
+    ...(aktif ? ['Pengaturan'] : [])]
   const antrean = akun.filter(a => a.status === 'menunggu' && a.id !== saya.id)
   const daftarUnit = unit.filter(u => u.tingkat === menu && di(u.induk_id))
   const induk = unit.filter(u => u.tingkat === LEVEL[LEVEL.indexOf(menu) - 1] && di(u.id))
@@ -108,7 +110,7 @@ export default function Dashboard() {
       <main className="flex-1 space-y-4 p-4 md:p-8">
         <div className="rounded-3xl border border-white/5 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8 print:hidden">
           <h1 className="text-2xl font-bold md:text-3xl">
-            {menu === 'Dashboard' ? <>Selamat datang, <span className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">{saya.nama || 'Sahabat'}</span></> : KONTEN.includes(menu) ? menu : menu === 'Akun' ? 'Manajemen Akun' : `Manajemen ${menu}`}
+            {menu === 'Dashboard' ? <>Selamat datang, <span className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">{saya.nama || 'Sahabat'}</span></> : KONTEN.includes(menu) ? menu : menu === 'Pengaturan' ? menu : menu === 'Akun' ? 'Manajemen Akun' : `Manajemen ${menu}`}
           </h1>
         </div>
         {menu === 'Dashboard' && admin && (
@@ -155,6 +157,8 @@ export default function Dashboard() {
         {menu === 'Class' && <Kelas saya={saya} di={di} />}
         {menu === 'Sertifikat' && <Sertifikat saya={saya} akun={akun} />}
         {['Kabar Pergerakan', 'Opini Kader'].includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
+
+        {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} />}
 
         {LEVEL.includes(menu) && (
           <>
