@@ -8,7 +8,8 @@ const STATUS = ['baru', 'menunggu', 'disetujui', 'ditolak']
 const input = 'w-full rounded-lg bg-white px-3 py-2 text-slate-900'
 const utama = 'rounded-lg bg-[#f59e0b] px-4 py-2 font-semibold text-[#0f172a]'
 const biasa = 'rounded-lg border border-white/30 px-3 py-2'
-const kartu = 'rounded-xl border border-white/10 bg-white/5 p-4'
+const kartu = 'rounded-2xl border border-white/5 bg-gradient-to-br from-[#1e293b]/60 to-[#0f172a]/60 p-4'
+const item = 'relative w-auto rounded-xl px-3 py-2.5 text-left text-sm md:w-full'
 
 export default function Dashboard() {
   const [saya, setSaya] = useState(null)
@@ -79,17 +80,40 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white md:flex">
-      <aside className="border-white/10 bg-[#1e293b] p-4 print:hidden md:min-h-screen md:w-56 md:border-r">
-        <p className="mb-3 font-bold text-[#f59e0b]">PMII Connect</p>
-        <nav className="flex flex-wrap gap-2 md:flex-col">
-          {menus.map(m => <button key={m} onClick={() => setMenu(m)} className={menu === m ? utama : biasa}>{LEVEL.includes(m) ? `Manajemen ${m}` : m}</button>)}
-          <button className={biasa} onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Keluar</button>
+    <div className="min-h-screen bg-[#030712] text-white md:flex">
+      <aside className="border-white/5 bg-gradient-to-b from-[#0f172a] to-[#030712] p-4 print:hidden md:sticky md:top-0 md:h-screen md:w-72 md:overflow-y-auto md:border-r">
+        <div className="mb-4 flex items-center gap-3">
+          <img src="/logo-pmii.png" alt="Logo PMII" className="h-10 w-10 object-contain" />
+          <div><p className="font-bold">PMII Connect</p><p className="text-xs text-white/50">PC PMII Bandung Barat</p></div>
+        </div>
+        <div className="mb-4 flex items-center gap-3 rounded-xl bg-white/5 p-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] font-bold">{(saya.nama || saya.email || '?')[0].toUpperCase()}</div>
+          <div className="min-w-0"><p className="truncate text-sm font-semibold">{saya.nama || saya.email}</p><p className="text-xs uppercase text-[#f59e0b]">{saya.peran}</p></div>
+        </div>
+        <nav className="flex flex-wrap gap-1 md:flex-col">
+          {menus.map(m => (
+            <button key={m} onClick={() => setMenu(m)} className={`${item} ${menu === m ? 'bg-[#f59e0b]/15 font-semibold text-[#f59e0b]' : 'text-white/70 hover:bg-white/5'}`}>
+              {menu === m && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#f59e0b]" />}
+              {LEVEL.includes(m) ? `Manajemen ${m}` : m}
+            </button>
+          ))}
+          <button className={`${item} text-red-400 hover:bg-red-500/10`} onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Keluar</button>
         </nav>
       </aside>
 
       <main className="flex-1 space-y-4 p-4 md:p-8">
-        <h1 className="text-2xl font-bold">{menu}</h1>
+        <div className="rounded-3xl border border-white/5 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8 print:hidden">
+          <h1 className="text-2xl font-bold md:text-3xl">
+            {menu === 'Dashboard' ? <>Selamat datang, <span className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">{saya.nama || 'Sahabat'}</span></> : menu === 'Akun' ? 'Manajemen Akun' : `Manajemen ${menu}`}
+          </h1>
+        </div>
+        {menu === 'Dashboard' && admin && (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[['Komisariat', unit.filter(u => u.tingkat === 'PK' && di(u.id)).length], ['Rayon', unit.filter(u => u.tingkat === 'PR' && di(u.id)).length], ['Akun', akun.length], ['Menunggu', antrean.length]].map(([label, n]) => (
+              <div key={label} className={kartu}><p className="text-3xl font-bold text-[#f59e0b]">{n}</p><p className="text-sm text-white/60">{label}</p></div>
+            ))}
+          </div>
+        )}
 
         {menu === 'Dashboard' && ['baru', 'ditolak'].includes(saya.status) && (
           <form onSubmit={ajukan} className={`${kartu} max-w-md space-y-3`}>
