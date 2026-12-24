@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase'
 import Pengaturan from '@/components/Pengaturan'
 import Struktur from '@/components/Struktur'
 import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, MapPin, Menu, Search, Settings, Sparkles, UserCog, Users } from 'lucide-react'
+import Unit from '@/components/Unit'
+import Akun from '@/components/Akun'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -24,6 +26,8 @@ export default function Dashboard() {
   const [menu, setMenu] = useState('Dashboard')
   const [pk, setPk] = useState('')
   const [buka, setBuka] = useState(false)
+  const [ciut, setCiut] = useState(false)
+  const [profil, setProfil] = useState(false)
   const [tutup, setTutup] = useState([])
   const [cari, setCari] = useState('')
   const [berita, setBerita] = useState(0)
@@ -117,16 +121,17 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen dasbor bg-[#030712] text-white md:flex">
-      <aside className={`${buka ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-white/10 bg-gradient-to-b from-[#0f172a] to-[#0b1026] print:hidden md:sticky md:top-0 md:flex md:h-screen`}>
+      <aside className={`${buka ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-30 w-72 ${ciut ? 'ciut md:w-24' : ''} flex-col border-r border-white/10 bg-gradient-to-b from-[#0f172a] to-[#0b1026] print:hidden md:sticky md:top-0 md:flex md:h-screen`}>
         <div className="flex items-center gap-3 border-b border-white/10 p-5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-1.5"><img src="/logo-pmii.png" alt="Logo PMII" /></div>
           <div><p className="flex items-center gap-1 font-bold">PC PMII <Sparkles className="h-3 w-3 text-[#f59e0b]" /></p><p className="text-xs text-white/50">Kab. Bandung Barat</p></div>
         </div>
         <p className="mx-5 mt-4 w-fit rounded-full border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3 py-1 text-xs font-semibold text-[#f59e0b]">{PC} Dashboard</p>
+        <button onClick={() => setCiut(!ciut)} className="mx-3 mt-2 hidden rounded-xl border border-white/10 py-1 text-xs text-white/50 md:block">{ciut ? '»' : '« Ciutkan'}</button>
         <nav className="flex-1 space-y-2 overflow-y-auto p-3">
           {grup.map(([n, I, w, isi]) => (
             <div key={n}>
-              <button onClick={() => setTutup(tutup.includes(n) ? tutup.filter(x => x !== n) : [...tutup, n])} className="flex w-full items-center gap-3 rounded-2xl p-3 text-sm font-semibold hover:bg-white/5">
+              <button onClick={() => ciut ? setCiut(false) : setTutup(tutup.includes(n) ? tutup.filter(x => x !== n) : [...tutup, n])} className="flex w-full items-center gap-3 rounded-2xl p-3 text-sm font-semibold hover:bg-white/5">
                 <span className={`rounded-xl bg-gradient-to-br p-2 ${w}`}><I className="h-4 w-4" /></span>
                 <span className="flex-1 text-left">{n}</span>
                 <ChevronDown className={`h-4 w-4 text-white/40 ${tutup.includes(n) ? '' : 'rotate-180'}`} />
@@ -161,7 +166,16 @@ export default function Dashboard() {
             <Bell className="h-5 w-5 text-white/70" />
             {admin && antrean.length > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#f59e0b] px-1.5 text-xs font-bold text-black">{antrean.length}</span>}
           </button>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold">{huruf}</span>
+          <div className="relative">
+          <button aria-label="Menu profil" onClick={() => setProfil(!profil)} className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold">{huruf}</button>
+            {profil && (
+              <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/10 bg-[#1e293b] p-2 text-sm shadow-2xl">
+                <p className="border-b border-white/10 px-3 py-2 font-semibold">{saya.nama || saya.email}<small className="block text-[#f59e0b]">{PC}</small></p>
+                {aktif && <button className="block w-full rounded-lg px-3 py-2 text-left hover:bg-white/10" onClick={() => { pilih('Pengaturan'); setProfil(false) }}>Profil dan Pengaturan</button>}
+                <button className="block w-full rounded-lg px-3 py-2 text-left text-red-400 hover:bg-white/10" onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Keluar</button>
+              </div>
+            )}
+          </div>
           <div className="hidden sm:block"><p className="text-sm font-semibold">{saya.nama || 'Sahabat'}</p><p className="text-xs text-[#f59e0b]">{PC}</p></div>
         </header>
 
@@ -228,45 +242,8 @@ export default function Dashboard() {
         {menu === 'Pesan Masuk' && <Pesan />}
         {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} />}
 
-        {LEVEL.includes(menu) && (
-          <>
-            <form onSubmit={tambah} className={`${kartu} flex flex-wrap gap-2 print:hidden`}>
-              <input name="nama" placeholder={`Nama ${menu} baru`} required className={`${input} md:w-72`} />
-              {menu !== 'PB' && (
-                <select name="induk" required className={`${input} md:w-72`}>
-                  <option value="">Pilih induk</option>
-                  {induk.map(u => <option key={u.id} value={u.id}>{u.nama}</option>)}
-                </select>
-              )}
-              <button className={utama}>Tambah</button>
-            </form>
-            <div className="flex gap-2 print:hidden">
-              <button className={biasa} onClick={ekspor}>Ekspor Excel (CSV)</button>
-              <button className={biasa} onClick={() => print()}>Ekspor PDF</button>
-            </div>
-            {daftarUnit.length === 0 && <p className="text-white/60">Belum ada data.</p>}
-            {daftarUnit.map(u => (
-              <div key={u.id} className={`${kartu} flex flex-wrap items-center gap-2`}>
-                <span className="flex-1">{u.nama}<small className="block text-white/60">{nama(u.induk_id)}</small></span>
-                <button className={`${biasa} print:hidden`} onClick={() => { const n = prompt('Nama baru', u.nama); if (n) jalankan(supabase.from('unit').update({ nama: n }).eq('id', u.id)) }}>Ubah</button>
-                <button className={`${biasa} print:hidden`} onClick={() => confirm(`Hapus ${u.nama}?`) && jalankan(supabase.from('unit').delete().eq('id', u.id))}>Hapus</button>
-              </div>
-            ))}
-          </>
-        )}
-
-        {menu === 'Akun' && akun.filter(a => a.id !== saya.id).map(a => (
-          <form key={a.id} onSubmit={e => simpan(e, a.id)} className={`${kartu} grid gap-2 md:grid-cols-4`}>
-            <p className="md:col-span-4">{a.nama || 'Tanpa nama'} <small className="text-white/60">{a.email}</small></p>
-            <select name="peran" defaultValue={a.peran} className={input}>{PERAN.map(x => <option key={x}>{x}</option>)}</select>
-            <select name="status" defaultValue={a.status} className={input}>{STATUS.map(x => <option key={x}>{x}</option>)}</select>
-            <select name="unit" defaultValue={a.unit_id || ''} className={input}>
-              <option value="">Tanpa unit</option>
-              {unit.map(u => <option key={u.id} value={u.id}>{u.tingkat}: {u.nama}</option>)}
-            </select>
-            <button className={utama}>Simpan</button>
-          </form>
-        ))}
+        {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} />}
+        {menu === 'Akun' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
       </main>
       </div>
     </div>
