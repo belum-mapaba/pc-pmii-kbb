@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Pengaturan from '@/components/Pengaturan'
 import Struktur from '@/components/Struktur'
+import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, MapPin, Menu, Search, Settings, Sparkles, UserCog, Users } from 'lucide-react'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -22,6 +23,10 @@ export default function Dashboard() {
   const [akun, setAkun] = useState([])
   const [menu, setMenu] = useState('Dashboard')
   const [pk, setPk] = useState('')
+  const [buka, setBuka] = useState(false)
+  const [tutup, setTutup] = useState([])
+  const [cari, setCari] = useState('')
+  const [berita, setBerita] = useState(0)
 
   const muat = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession()
@@ -32,6 +37,8 @@ export default function Dashboard() {
       supabase.from('profil').select('*').order('nama'),
     ])
     if (p.error) return alert(p.error.message)
+    const t = await supabase.from('tulisan').select('id', { count: 'exact', head: true }).eq('jenis', 'berita')
+    setBerita(t.count || 0)
     setSaya(p.data); setUnit(u.data || []); setAkun(a.data || [])
   }, [])
   useEffect(() => { muat() }, [muat])
@@ -59,6 +66,26 @@ export default function Dashboard() {
   const daftarUnit = unit.filter(u => u.tingkat === menu && di(u.induk_id))
   const induk = unit.filter(u => u.tingkat === LEVEL[LEVEL.indexOf(menu) - 1] && di(u.id))
   const rayon = unit.filter(u => u.induk_id === pk && u.tingkat === 'PR')
+
+  const PC = saya.peran === 'superadmin' ? 'Superadmin' : saya.peran === 'kader' ? 'Kader' : saya.peran.toUpperCase()
+  const grup = [
+    ['Dashboard', LayoutGrid, 'from-orange-500 to-amber-500', ['Dashboard']],
+    ['Account', UserCog, 'from-fuchsia-500 to-pink-500', ['Akun']],
+    ['Database', Database, 'from-sky-500 to-cyan-500', LEVEL],
+    ['Web Content', Globe, 'from-emerald-500 to-teal-500', ['Kabar Pergerakan', 'Opini Kader', 'Struktur Pengurus', 'Pesan Masuk']],
+    ['Activity', Activity, 'from-violet-500 to-purple-500', ['Class', 'Sertifikat']],
+  ].map(([n, I, w, isi]) => [n, I, w, isi.filter(m => menus.includes(m))]).filter(g => g[3].length)
+  const label = m => LEVEL.includes(m) ? `Data ${m}` : m === 'Dashboard' ? 'Overview' : m === 'Akun' ? 'Kelola Akun' : m
+  const judul = m => m === 'Dashboard' ? `Dashboard ${PC}` : label(m)
+  const pilih = m => { setMenu(m); setBuka(false); setCari('') }
+  const hasil = cari ? menus.filter(m => label(m).toLowerCase().includes(cari.toLowerCase())) : []
+  const huruf = (saya.nama || saya.email || '?').slice(0, 2).toUpperCase()
+  const statistik = [
+    ['Total Kader', akun.filter(a => a.peran === 'kader' && a.status === 'disetujui').length, Users, 'from-blue-900/70 to-blue-950/40', 'bg-blue-500', saya.peran === 'superadmin' ? 'Akun' : null],
+    ['Komisariat', unit.filter(u => u.tingkat === 'PK' && di(u.id)).length, Building2, 'from-emerald-900/70 to-emerald-950/40', 'bg-emerald-500', 'PK'],
+    ['Rayon', unit.filter(u => u.tingkat === 'PR' && di(u.id)).length, MapPin, 'from-purple-900/70 to-purple-950/40', 'bg-purple-500', 'PR'],
+    ['Berita', berita, FileText, 'from-amber-900/70 to-amber-950/40', 'bg-amber-500', 'Kabar Pergerakan'],
+  ]
 
   function ekspor() {
     const isi = [['Nama', 'Induk'], ...daftarUnit.map(u => [u.nama, nama(u.induk_id)])]
@@ -90,36 +117,72 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-white md:flex">
-      <aside className="border-white/5 bg-gradient-to-b from-[#0f172a] to-[#030712] p-4 print:hidden md:sticky md:top-0 md:h-screen md:w-72 md:overflow-y-auto md:border-r">
-        <div className="mb-4 flex items-center gap-3">
-          <img src="/logo-pmii.png" alt="Logo PMII" className="h-10 w-10 object-contain" />
-          <div><p className="font-bold">PMII Connect</p><p className="text-xs text-white/50">PC PMII Bandung Barat</p></div>
+      <aside className={`${buka ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-white/10 bg-gradient-to-b from-[#0f172a] to-[#0b1026] print:hidden md:sticky md:top-0 md:flex md:h-screen`}>
+        <div className="flex items-center gap-3 border-b border-white/10 p-5">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-1.5"><img src="/logo-pmii.png" alt="Logo PMII" /></div>
+          <div><p className="flex items-center gap-1 font-bold">PC PMII <Sparkles className="h-3 w-3 text-[#f59e0b]" /></p><p className="text-xs text-white/50">Kab. Bandung Barat</p></div>
         </div>
-        <div className="mb-4 flex items-center gap-3 rounded-xl bg-white/5 p-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] font-bold">{(saya.nama || saya.email || '?')[0].toUpperCase()}</div>
-          <div className="min-w-0"><p className="truncate text-sm font-semibold">{saya.nama || saya.email}</p><p className="text-xs uppercase text-[#f59e0b]">{saya.peran}</p></div>
-        </div>
-        <nav className="flex flex-wrap gap-1 md:flex-col">
-          {menus.map(m => (
-            <button key={m} onClick={() => setMenu(m)} className={`${item} ${menu === m ? 'bg-[#f59e0b]/15 font-semibold text-[#f59e0b]' : 'text-white/70 hover:bg-white/5'}`}>
-              {menu === m && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#f59e0b]" />}
-              {LEVEL.includes(m) ? `Manajemen ${m}` : m}
-            </button>
+        <p className="mx-5 mt-4 w-fit rounded-full border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3 py-1 text-xs font-semibold text-[#f59e0b]">{PC} Dashboard</p>
+        <nav className="flex-1 space-y-2 overflow-y-auto p-3">
+          {grup.map(([n, I, w, isi]) => (
+            <div key={n}>
+              <button onClick={() => setTutup(tutup.includes(n) ? tutup.filter(x => x !== n) : [...tutup, n])} className="flex w-full items-center gap-3 rounded-2xl p-3 text-sm font-semibold hover:bg-white/5">
+                <span className={`rounded-xl bg-gradient-to-br p-2 ${w}`}><I className="h-4 w-4" /></span>
+                <span className="flex-1 text-left">{n}</span>
+                <ChevronDown className={`h-4 w-4 text-white/40 ${tutup.includes(n) ? '' : 'rotate-180'}`} />
+              </button>
+              {!tutup.includes(n) && (
+                <div className="ml-6 border-l border-white/10 pl-3">
+                  {isi.map(m => <button key={m} onClick={() => pilih(m)} className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm ${menu === m ? 'bg-[#f59e0b]/10 font-semibold text-[#f59e0b]' : 'text-white/60 hover:bg-white/5'}`}>{label(m)}</button>)}
+                </div>
+              )}
+            </div>
           ))}
-          <button className={`${item} text-red-400 hover:bg-red-500/10`} onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Keluar</button>
         </nav>
-      </aside>
-
-      <main className="flex-1 space-y-4 p-4 md:p-8">
-        <div className="rounded-3xl border border-white/5 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8 print:hidden">
-          <h1 className="text-2xl font-bold md:text-3xl">
-            {menu === 'Dashboard' ? <>Selamat datang, <span className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">{saya.nama || 'Sahabat'}</span></> : KONTEN.includes(menu) ? menu : ['Pengaturan', 'Struktur Pengurus', 'Pesan Masuk'].includes(menu) ? menu : menu === 'Akun' ? 'Manajemen Akun' : `Manajemen ${menu}`}
-          </h1>
+        <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/5 p-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-500 text-sm font-bold">{huruf}</span>
+          <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{saya.nama || saya.email}</p><p className="text-xs text-emerald-400">● Online</p></div>
+          {aktif && <button aria-label="Pengaturan" onClick={() => pilih('Pengaturan')}><Settings className="h-4 w-4 text-white/50" /></button>}
+          <button aria-label="Keluar" onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}><LogOut className="h-4 w-4 text-red-400" /></button>
         </div>
+      </aside>
+      {buka && <div className="fixed inset-0 z-20 bg-black/60 md:hidden" onClick={() => setBuka(false)} />}
+
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/10 bg-[#0b1020]/95 px-4 py-3 print:hidden md:px-8">
+          <button aria-label="Menu" className="md:hidden" onClick={() => setBuka(true)}><Menu /></button>
+          <div className="flex-1"><p className="font-bold">{judul(menu)}</p><p className="text-xs text-white/50">Home › {label(menu)}</p></div>
+          <div className="relative hidden lg:block">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-white/40" />
+            <input value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari menu..." className="w-72 rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm" />
+            {hasil.length > 0 && <div className="absolute w-full rounded-xl border border-white/10 bg-[#1e293b] p-1">{hasil.map(m => <button key={m} onClick={() => pilih(m)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10">{label(m)}</button>)}</div>}
+          </div>
+          <button aria-label="Pendaftar menunggu" className="relative" onClick={() => pilih('Dashboard')}>
+            <Bell className="h-5 w-5 text-white/70" />
+            {admin && antrean.length > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#f59e0b] px-1.5 text-xs font-bold text-black">{antrean.length}</span>}
+          </button>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold">{huruf}</span>
+          <div className="hidden sm:block"><p className="text-sm font-semibold">{saya.nama || 'Sahabat'}</p><p className="text-xs text-[#f59e0b]">{PC}</p></div>
+        </header>
+
+      <main className="space-y-4 p-4 md:p-8">
+        {menu === 'Dashboard' && (
+          <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8">
+            <div className="flex-1">
+              <p className="flex items-center gap-2 text-sm font-semibold text-[#f59e0b]"><Sparkles className="h-4 w-4" /> {PC} Dashboard</p>
+              <h1 className="mt-1 text-2xl font-bold md:text-3xl">Selamat Datang, <span className="text-[#f59e0b]">{saya.nama || 'Sahabat'}</span>!</h1>
+              <p className="mt-2 text-white/60">PC PMII Kabupaten Bandung Barat • {admin ? 'Kelola data organisasi' : nama(saya.unit_id)}</p>
+            </div>
+            {aktif && <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-400">● Sistem Aktif</span>}
+          </div>
+        )}
         {menu === 'Dashboard' && admin && (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[['Komisariat', unit.filter(u => u.tingkat === 'PK' && di(u.id)).length], ['Rayon', unit.filter(u => u.tingkat === 'PR' && di(u.id)).length], ['Akun', akun.length], ['Menunggu', antrean.length]].map(([label, n]) => (
-              <div key={label} className={kartu}><p className="text-3xl font-bold text-[#f59e0b]">{n}</p><p className="text-sm text-white/60">{label}</p></div>
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            {statistik.map(([teks, n, I, latar, ikon, tujuan]) => (
+              <div key={teks} className={`rounded-2xl border border-white/10 bg-gradient-to-br p-5 ${latar}`}>
+                <div className="flex justify-between"><div><p className="text-sm text-white/60">{teks}</p><p className="mt-1 text-3xl font-bold">{n}</p></div><span className={`h-fit rounded-xl p-3 ${ikon}`}><I className="h-5 w-5" /></span></div>
+                {menus.includes(tujuan) && <button onClick={() => pilih(tujuan)} className="mt-3 flex items-center gap-1 text-sm text-white/60">Lihat detail <ArrowRight className="h-4 w-4" /></button>}
+              </div>
             ))}
           </div>
         )}
@@ -205,6 +268,7 @@ export default function Dashboard() {
           </form>
         ))}
       </main>
+      </div>
     </div>
   )
 }
