@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import Tulisan from '@/components/Tulisan'
 
 const LEVEL = ['PB', 'PKC', 'PC', 'PK', 'PR']
 const PERAN = ['superadmin', 'pb', 'pkc', 'pc', 'pk', 'pr', 'kader']
@@ -43,7 +44,9 @@ export default function Dashboard() {
   const admin = aktif && saya.peran !== 'kader'
   const di = id => saya.peran === 'superadmin' || (id && (id === saya.unit_id || di(unit.find(u => u.id === id)?.induk_id)))
   const mulai = saya.peran === 'superadmin' ? 0 : LEVEL.indexOf(saya.peran.toUpperCase()) + 1
+  const KONTEN = ['Kabar Pergerakan', 'Opini Kader']
   const menus = ['Dashboard',
+    ...(aktif ? KONTEN : []),
     ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
     ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : [])]
   const antrean = akun.filter(a => a.status === 'menunggu' && a.id !== saya.id)
@@ -104,7 +107,7 @@ export default function Dashboard() {
       <main className="flex-1 space-y-4 p-4 md:p-8">
         <div className="rounded-3xl border border-white/5 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8 print:hidden">
           <h1 className="text-2xl font-bold md:text-3xl">
-            {menu === 'Dashboard' ? <>Selamat datang, <span className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">{saya.nama || 'Sahabat'}</span></> : menu === 'Akun' ? 'Manajemen Akun' : `Manajemen ${menu}`}
+            {menu === 'Dashboard' ? <>Selamat datang, <span className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] bg-clip-text text-transparent">{saya.nama || 'Sahabat'}</span></> : KONTEN.includes(menu) ? menu : menu === 'Akun' ? 'Manajemen Akun' : `Manajemen ${menu}`}
           </h1>
         </div>
         {menu === 'Dashboard' && admin && (
@@ -147,6 +150,8 @@ export default function Dashboard() {
             ))}
           </>
         )}
+
+        {KONTEN.includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
 
         {LEVEL.includes(menu) && (
           <>
