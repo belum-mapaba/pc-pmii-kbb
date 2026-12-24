@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { unggah } from '@/lib/unggah'
+import { Tabel } from '@/components/Modal'
 
 const input = 'w-full rounded-lg bg-white px-3 py-2 text-slate-900'
 const utama = 'rounded-lg bg-[#f59e0b] px-4 py-2 font-semibold text-[#0f172a]'
@@ -34,7 +35,7 @@ export default function Tulisan({ opini, saya }) {
     e.preventDefault()
     const form = e.target
     const f = Object.fromEntries(new FormData(form))
-    const isi = { jenis, judul: f.judul, isi: f.isi, tanggal: f.tanggal || null, lokasi: f.lokasi || null }
+    const isi = { jenis, kategori: f.kategori || null, judul: f.judul, isi: f.isi, tanggal: f.tanggal || null, lokasi: f.lokasi || null }
     const gambar = await unggah(form.gambar.files[0])
     if (gambar) isi.gambar = gambar
     const t = supabase.from('tulisan')
@@ -50,6 +51,11 @@ export default function Tulisan({ opini, saya }) {
             <option value="event">Event</option>
           </select>
         )}
+        {jenis !== 'event' && (
+          <select name="kategori" defaultValue={edit?.kategori || undefined} className={input}>
+            {(opini ? ['keislaman', 'kebangsaan', 'organisasi', 'sosial'] : ['kegiatan', 'pengumuman']).map(k => <option key={k}>{k}</option>)}
+          </select>
+        )}
         <input name="judul" placeholder="Judul" required defaultValue={edit?.judul} className={input} />
         {jenis === 'event' && <>
           <input name="tanggal" type="date" required defaultValue={edit?.tanggal} className={input} />
@@ -60,15 +66,20 @@ export default function Tulisan({ opini, saya }) {
         <button className={utama}>{edit ? 'Simpan perubahan' : 'Kirim'}</button>
         {edit && <button type="button" className={`${biasa} ml-2`} onClick={() => setEdit(null)}>Batal</button>}
       </form>
-      {data.map(t => (
-        <div key={t.id} className={`${kartu} flex flex-wrap items-center gap-2`}>
-          <span className="flex-1">{t.judul}<small className="block text-white/60">{t.jenis} · {t.penulis_nama} · {t.status}</small></span>
-          {bisaSetujui && t.status !== 'disetujui' && <button className={utama} onClick={() => jalankan(supabase.from('tulisan').update({ status: 'disetujui' }).eq('id', t.id))}>Setujui</button>}
-          {bisaSetujui && t.status !== 'ditolak' && <button className={biasa} onClick={() => jalankan(supabase.from('tulisan').update({ status: 'ditolak' }).eq('id', t.id))}>Tolak</button>}
-          <button className={biasa} onClick={() => { setJenis(t.jenis); setEdit(t) }}>Ubah</button>
-          <button className={biasa} onClick={() => confirm('Hapus tulisan ini?') && jalankan(supabase.from('tulisan').delete().eq('id', t.id))}>Hapus</button>
-        </div>
-      ))}
+      <Tabel kepala={['Judul', 'Jenis', 'Penulis', 'Status', 'Aksi']}>
+        {data.map(t => (
+          <tr key={t.id}>
+            <td className="font-semibold">{t.judul}</td><td>{t.kategori || t.jenis}</td><td>{t.penulis_nama}</td>
+            <td><span className={`rounded-full px-2 py-1 text-xs ${t.status === 'disetujui' ? 'bg-emerald-500/15 text-emerald-400' : t.status === 'ditolak' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'}`}>{t.status}</span></td>
+            <td className="space-x-2 whitespace-nowrap">
+              {bisaSetujui && t.status !== 'disetujui' && <button className={utama} onClick={() => jalankan(supabase.from('tulisan').update({ status: 'disetujui' }).eq('id', t.id))}>Setujui</button>}
+              {bisaSetujui && t.status !== 'ditolak' && <button className={biasa} onClick={() => jalankan(supabase.from('tulisan').update({ status: 'ditolak' }).eq('id', t.id))}>Tolak</button>}
+              <button className={biasa} onClick={() => { setJenis(t.jenis); setEdit(t); window.scrollTo({ top: 0 }) }}>Ubah</button>
+              <button className={biasa} onClick={() => confirm('Hapus tulisan ini?') && jalankan(supabase.from('tulisan').delete().eq('id', t.id))}>Hapus</button>
+            </td>
+          </tr>
+        ))}
+      </Tabel>
     </>
   )
 }

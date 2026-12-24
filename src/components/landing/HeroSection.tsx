@@ -1,4 +1,5 @@
 'use client'
+import { supabase } from '@/lib/supabase'
 
 import { Button } from '@/components/ui/button'
 import { motion } from 'framer-motion'
@@ -37,6 +38,12 @@ function FloatingParticles() {
 }
 
 export default function HeroSection() {
+  const [angka, setAngka] = useState({ pk: '-', pr: '-', kader: '-' })
+  useEffect(() => {
+    const hitung = (t: string) => supabase.from('unit').select('id', { count: 'exact', head: true }).eq('tingkat', t)
+    Promise.all([hitung('PK'), hitung('PR'), supabase.rpc('jumlah_kader')])
+      .then(([k, r, j]) => setAngka({ pk: String(k.count ?? '-'), pr: String(r.count ?? '-'), kader: String(j.data ?? '-') }))
+  }, [])
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
@@ -220,9 +227,9 @@ export default function HeroSection() {
             className="mt-12 md:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 max-w-3xl mx-auto px-4"
           >
             {[
-              { value: '3', label: 'Komisariat' },
-              { value: '9', label: 'Rayon' },
-              { value: '10+', label: 'Kader' },
+              { value: angka.pk, label: 'Komisariat' },
+              { value: angka.pr, label: 'Rayon' },
+              { value: angka.kader, label: 'Kader' },
               { value: '1960', label: 'Didirikan' },
             ].map((stat, index) => (
               <motion.div
