@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { supabase } from '@/lib/supabase'
 
 const contactInfo = [
   {
@@ -66,11 +67,12 @@ export default function ContactSection() {
     e.preventDefault()
     setIsSubmitting(true)
     
-    // Simulate form submission
-    alert('Form kontak belum aktif. Silakan hubungi kami lewat kontak yang tertera.')
-    window.location.reload()
-    return
-    
+    const { error } = await supabase.from('pesan').insert(formData)
+    if (error) {
+      setIsSubmitting(false)
+      return alert('Pesan gagal dikirim. Coba lagi.')
+    }
+
     // Reset form
     setFormData({
       nama: '',
