@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { unggah } from '@/lib/unggah'
 
 const input = 'w-full rounded-lg bg-white px-3 py-2 text-slate-900'
 const utama = 'rounded-lg bg-[#f59e0b] px-4 py-2 font-semibold text-[#0f172a]'
@@ -34,6 +35,8 @@ export default function Tulisan({ opini, saya }) {
     const form = e.target
     const f = Object.fromEntries(new FormData(form))
     const isi = { jenis, judul: f.judul, isi: f.isi, tanggal: f.tanggal || null, lokasi: f.lokasi || null }
+    const gambar = await unggah(form.gambar.files[0])
+    if (gambar) isi.gambar = gambar
     const t = supabase.from('tulisan')
     if (await jalankan(edit ? t.update(isi).eq('id', edit.id) : t.insert(isi))) { setEdit(null); form.reset() }
   }
@@ -53,6 +56,7 @@ export default function Tulisan({ opini, saya }) {
           <input name="lokasi" placeholder="Lokasi" defaultValue={edit?.lokasi} className={input} />
         </>}
         <textarea name="isi" placeholder="Isi tulisan" required rows={6} defaultValue={edit?.isi} className={input} />
+        <label className="block text-sm">Gambar (opsional, maks. 2 MB)<input name="gambar" type="file" accept="image/*" className={input} /></label>
         <button className={utama}>{edit ? 'Simpan perubahan' : 'Kirim'}</button>
         {edit && <button type="button" className={`${biasa} ml-2`} onClick={() => setEdit(null)}>Batal</button>}
       </form>

@@ -21,6 +21,7 @@ export default function DaftarPublik({ judul, jenis, id }) {
         {data?.length === 0 && <p className="text-white/60">Belum ada tulisan.</p>}
         {data?.map(t => (
           <article key={t.id} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+            {t.gambar && <img src={t.gambar} alt="" className="mb-3 w-full rounded-xl" />}
             <h2 className="text-xl font-semibold">{id ? t.judul : <Link href={`/baca/${t.id}`}>{t.judul}</Link>}</h2>
             <p className="text-sm text-[#f59e0b]">{t.penulis_nama} · {t.tanggal ? `${t.tanggal} · ${t.lokasi || ''}` : t.dibuat.slice(0, 10)}</p>
             <p className={`mt-2 whitespace-pre-line text-white/80 ${id ? '' : 'line-clamp-3'}`}>{t.isi}</p>
