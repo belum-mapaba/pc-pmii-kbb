@@ -116,7 +116,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white md:flex">
+    <div className="min-h-screen dasbor bg-[#030712] text-white md:flex">
       <aside className={`${buka ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-white/10 bg-gradient-to-b from-[#0f172a] to-[#0b1026] print:hidden md:sticky md:top-0 md:flex md:h-screen`}>
         <div className="flex items-center gap-3 border-b border-white/10 p-5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-1.5"><img src="/logo-pmii.png" alt="Logo PMII" /></div>
@@ -133,7 +133,7 @@ export default function Dashboard() {
               </button>
               {!tutup.includes(n) && (
                 <div className="ml-6 border-l border-white/10 pl-3">
-                  {isi.map(m => <button key={m} onClick={() => pilih(m)} className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm ${menu === m ? 'bg-[#f59e0b]/10 font-semibold text-[#f59e0b]' : 'text-white/60 hover:bg-white/5'}`}>{label(m)}</button>)}
+                  {isi.map(m => <button key={m} onClick={() => pilih(m)} className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm ${menu === m ? 'bg-gradient-to-r from-[#f59e0b]/25 to-transparent font-semibold text-[#f59e0b] shadow-[inset_3px_0_0_#f59e0b]' : 'text-white/60 hover:bg-white/5'}`}>{label(m)}</button>)}
                 </div>
               )}
             </div>
@@ -165,9 +165,9 @@ export default function Dashboard() {
           <div className="hidden sm:block"><p className="text-sm font-semibold">{saya.nama || 'Sahabat'}</p><p className="text-xs text-[#f59e0b]">{PC}</p></div>
         </header>
 
-      <main className="space-y-4 p-4 md:p-8">
+      <main key={menu} className="space-y-5 p-4 md:p-8">
         {menu === 'Dashboard' && (
-          <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8">
+          <div className="sambutan flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8">
             <div className="flex-1">
               <p className="flex items-center gap-2 text-sm font-semibold text-[#f59e0b]"><Sparkles className="h-4 w-4" /> {PC} Dashboard</p>
               <h1 className="mt-1 text-2xl font-bold md:text-3xl">Selamat Datang, <span className="text-[#f59e0b]">{saya.nama || 'Sahabat'}</span>!</h1>
@@ -179,8 +179,8 @@ export default function Dashboard() {
         {menu === 'Dashboard' && admin && (
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             {statistik.map(([teks, n, I, latar, ikon, tujuan]) => (
-              <div key={teks} className={`rounded-2xl border border-white/10 bg-gradient-to-br p-5 ${latar}`}>
-                <div className="flex justify-between"><div><p className="text-sm text-white/60">{teks}</p><p className="mt-1 text-3xl font-bold">{n}</p></div><span className={`h-fit rounded-xl p-3 ${ikon}`}><I className="h-5 w-5" /></span></div>
+              <div key={teks} className={`statistik rounded-2xl border border-white/10 bg-gradient-to-br p-5 ${latar}`}>
+                <div className="flex justify-between"><div><p className="text-sm text-white/60">{teks}</p><p className="mt-1 text-4xl font-extrabold">{n}</p></div><span className={`h-fit rounded-2xl p-3 shadow-lg shadow-black/40 ${ikon}`}><I className="h-6 w-6" /></span></div>
                 {menus.includes(tujuan) && <button onClick={() => pilih(tujuan)} className="mt-3 flex items-center gap-1 text-sm text-white/60">Lihat detail <ArrowRight className="h-4 w-4" /></button>}
               </div>
             ))}

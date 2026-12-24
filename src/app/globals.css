@@ -364,3 +364,20 @@
 .polos input,.polos select,.polos button{display:block;width:100%;margin:.6rem 0;padding:.75rem;border-radius:8px;background:#fff;color:#0f172a}
 .polos button.utama{background:#f59e0b;font-weight:700}
 body{background:#0f172a}
+
+/* tampilan dashboard */
+@keyframes muncul { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+@keyframes melayang { 50% { transform: translate(-30px, 20px) scale(1.15) } }
+.dasbor { background-image: radial-gradient(circle at 85% 0%, rgb(59 130 246 / .18), transparent 40%), radial-gradient(circle at 30% 90%, rgb(139 92 246 / .14), transparent 45%); background-attachment: fixed }
+.dasbor main > * { animation: muncul .5s ease both }
+.dasbor main > *:nth-child(2) { animation-delay: .1s }
+.dasbor main > *:nth-child(n+3) { animation-delay: .2s }
+.dasbor main .rounded-2xl { box-shadow: 0 10px 30px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .08); transition: transform .25s, box-shadow .25s, border-color .25s }
+.dasbor main div.rounded-2xl:hover { border-color: rgb(245 158 11 / .45) }
+.dasbor .statistik:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgb(0 0 0 / .5), 0 0 30px rgb(245 158 11 / .2) }
+.dasbor .sambutan { position: relative; overflow: hidden; background-image: linear-gradient(120deg, rgb(30 58 138 / .75), rgb(15 23 42 / .9) 55%, rgb(120 53 15 / .65)) }
+.dasbor .sambutan::after { content: ""; position: absolute; right: -60px; top: -90px; width: 280px; height: 280px; border-radius: 50%; background: #f59e0b; opacity: .22; filter: blur(70px); animation: melayang 7s ease-in-out infinite; pointer-events: none }
+.dasbor button { transition: filter .2s, transform .2s, background-color .2s }
+.dasbor button:hover { filter: brightness(1.15) }
+.dasbor button:active { transform: scale(.97) }
+@media (prefers-reduced-motion: reduce) { .dasbor * { animation: none !important; transition: none !important } }
