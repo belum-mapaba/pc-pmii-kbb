@@ -6,6 +6,7 @@ import Struktur from '@/components/Struktur'
 import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, MapPin, Menu, Search, Settings, Sparkles, UserCog, Users } from 'lucide-react'
 import Unit from '@/components/Unit'
 import Akun from '@/components/Akun'
+import Ringkasan, { WARNA } from '@/components/Ringkasan'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -184,7 +185,7 @@ export default function Dashboard() {
           <div className="sambutan flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8">
             <div className="flex-1">
               <p className="flex items-center gap-2 text-sm font-semibold text-[#f59e0b]"><Sparkles className="h-4 w-4" /> {PC} Dashboard</p>
-              <h1 className="mt-1 text-2xl font-bold md:text-3xl">Selamat Datang, <span className="text-[#f59e0b]">{saya.nama || 'Sahabat'}</span>!</h1>
+              <h1 className="mt-1 text-2xl font-bold md:text-3xl">Selamat Datang, <span className={WARNA[saya.peran]}>{saya.nama || 'Sahabat'}</span>!</h1>
               <p className="mt-2 text-white/60">PC PMII Kabupaten Bandung Barat • {admin ? 'Kelola data organisasi' : nama(saya.unit_id)}</p>
             </div>
             {aktif && <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-400">● Sistem Aktif</span>}
@@ -220,7 +221,6 @@ export default function Dashboard() {
           </form>
         )}
         {menu === 'Dashboard' && saya.status === 'menunggu' && <p className={kartu}>Pendaftaran Anda sedang menunggu persetujuan.</p>}
-        {menu === 'Dashboard' && aktif && <p className={kartu}>Halo, {saya.nama || saya.email}. Peran: {saya.peran}. Unit: {nama(saya.unit_id)}</p>}
         {menu === 'Dashboard' && admin && (
           <>
             <h2 className="font-semibold">Pendaftar menunggu ({antrean.length})</h2>
@@ -242,6 +242,7 @@ export default function Dashboard() {
         {menu === 'Pesan Masuk' && <Pesan />}
         {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} />}
 
+        {menu === 'Dashboard' && aktif && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={[nama(saya.unit_id), nama(unit.find(u => u.id === saya.unit_id)?.induk_id)].filter(x => x !== '-').join(' • ')} />}
         {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} />}
         {menu === 'Akun' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
       </main>
