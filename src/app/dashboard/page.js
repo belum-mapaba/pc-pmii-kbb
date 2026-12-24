@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Tulisan from '@/components/Tulisan'
+import { Kelas, Sertifikat } from '@/components/Kegiatan'
 
 const LEVEL = ['PB', 'PKC', 'PC', 'PK', 'PR']
 const PERAN = ['superadmin', 'pb', 'pkc', 'pc', 'pk', 'pr', 'kader']
@@ -44,7 +45,7 @@ export default function Dashboard() {
   const admin = aktif && saya.peran !== 'kader'
   const di = id => saya.peran === 'superadmin' || (id && (id === saya.unit_id || di(unit.find(u => u.id === id)?.induk_id)))
   const mulai = saya.peran === 'superadmin' ? 0 : LEVEL.indexOf(saya.peran.toUpperCase()) + 1
-  const KONTEN = ['Kabar Pergerakan', 'Opini Kader']
+  const KONTEN = ['Kabar Pergerakan', 'Opini Kader', 'Class', 'Sertifikat']
   const menus = ['Dashboard',
     ...(aktif ? KONTEN : []),
     ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
@@ -151,7 +152,9 @@ export default function Dashboard() {
           </>
         )}
 
-        {KONTEN.includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
+        {menu === 'Class' && <Kelas saya={saya} di={di} />}
+        {menu === 'Sertifikat' && <Sertifikat saya={saya} akun={akun} />}
+        {['Kabar Pergerakan', 'Opini Kader'].includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
 
         {LEVEL.includes(menu) && (
           <>
