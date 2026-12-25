@@ -36,7 +36,15 @@ export default function LoginPage() {
     router.push('/dashboard')
   }
 
-  const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/dashboard' } })
+  const google = async () => {
+    setError('')
+    // cek dulu apakah login Google sudah diaktifkan, agar tidak muncul halaman error mentah
+    const aktif = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! } })
+      .then(r => r.json()).then(j => j.external?.google).catch(() => undefined)
+    if (aktif === false) return setError('Login Google belum diaktifkan oleh admin.')
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/dashboard', queryParams: { prompt: 'select_account' } } })
+    if (error) setError(error.message)
+  }
 
   return (
     <div className="min-h-screen bg-[#0f172a] flex items-center justify-center p-4">
@@ -141,7 +149,10 @@ export default function LoginPage() {
                 )}
               </Button>
             </form>
-            <Button type="button" variant="outline" onClick={google} className="w-full mt-3">Lanjutkan dengan Google</Button>
+            <button type="button" onClick={google} className="mt-3 flex w-full items-center justify-center gap-3 rounded-md border border-[#dadce0] bg-white px-4 py-2 text-sm font-medium text-[#1f1f1f] hover:bg-[#f7f8f8]">
+              <img src="/google.svg" alt="" className="h-[18px] w-[18px]" onError={e => { e.currentTarget.style.display = 'none' }} />
+              Lanjutkan dengan Google
+            </button>
             <button type="button" onClick={() => setDaftar(!daftar)} className="w-full mt-4 text-sm text-[#f59e0b]">
               {daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}
             </button>

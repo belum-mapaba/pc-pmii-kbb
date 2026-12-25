@@ -1,6 +1,6 @@
 'use client'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { Pencil, Trash2, X } from 'lucide-react'
 
 export const input = 'w-full rounded-xl border border-white/10 bg-[#0f172a] px-3 py-2 text-sm text-white'
 export const utama = 'rounded-xl bg-[#f59e0b] px-4 py-2 text-sm font-semibold text-[#0f172a]'
@@ -42,7 +42,7 @@ export function Hapus({ apa, tutup, ya }) {
 
 export function Aksi({ ubah, hapus }) {
   return <>
-    <button aria-label="Ubah" className="p-2" onClick={ubah}>✎</button>
-    <button aria-label="Hapus" className="p-2 text-red-400" onClick={hapus}>🗑</button>
+    <button aria-label="Ubah" className="p-2" onClick={ubah}><Pencil className="h-4 w-4" /></button>
+    <button aria-label="Hapus" className="p-2 text-red-400" onClick={hapus}><Trash2 className="h-4 w-4" /></button>
   </>
 }

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Pengaturan from '@/components/Pengaturan'
 import Struktur from '@/components/Struktur'
-import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, MapPin, Menu, Search, Settings, Sparkles, UserCog, Users } from 'lucide-react'
+import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, MapPin, Menu, Search, Settings, Sparkles, User, UserCog, Users } from 'lucide-react'
 import Unit from '@/components/Unit'
 import Akun from '@/components/Akun'
 import Ringkasan, { WARNA } from '@/components/Ringkasan'
@@ -124,7 +124,9 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen dasbor bg-[#030712] text-white lg:flex">
       <aside className={`sticky top-0 z-20 hidden h-screen shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[#0f172a] to-[#0b1026] transition-[width] duration-300 print:hidden lg:flex ${ciut ? 'w-20' : 'w-72'}`}>
-        <button aria-label={ciut ? 'Buka menu' : 'Tutup menu'} onClick={() => setCiut(!ciut)} style={{ top: 'calc(50% - 16px)' }} className="absolute -right-4 z-30 flex h-8 w-8 items-center justify-center rounded-full border border-[#f59e0b]/40 bg-[#1e293b] text-[#f59e0b] shadow-lg">{ciut ? '›' : '‹'}</button>
+        <button aria-label={ciut ? 'Buka menu' : 'Tutup menu'} onClick={() => setCiut(!ciut)} style={{ top: 'calc(50% - 28px)' }} className="absolute left-full z-30 flex h-14 w-4 flex-col items-center justify-center gap-1 rounded-r-xl border border-l-0 border-white/10 bg-[#1e293b]">
+          {[0, 1, 2].map(i => <span key={i} className="h-1 w-1 rounded-full bg-white/50" />)}
+        </button>
         <div className="flex items-center justify-center gap-3 border-b border-white/10 p-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-1.5"><img src="/logo-pmii.png" alt="Logo PMII" /></div>
           {!ciut && <div className="flex-1"><p className="font-bold">PC PMII</p><p className="text-xs text-white/50">Kab. Bandung Barat</p></div>}
@@ -158,6 +160,12 @@ export default function Dashboard() {
             {grup.find(g => g[0] === laci)?.[3].map(m => <button key={m} onClick={() => pilih(m)} className={`block w-full rounded-xl px-4 py-3 text-left text-sm ${menu === m ? 'bg-[#f59e0b]/15 font-semibold text-[#f59e0b]' : 'text-white/70'}`}>{label(m)}</button>)}
           </div>
         )}
+        {laci === 'Saya' && (
+          <div className="border-b border-white/10 p-2 text-sm">
+            {aktif && <button onClick={() => pilih('Pengaturan')} className="block w-full px-4 py-3 text-left text-white/70">Pengaturan</button>}
+            <button onClick={async () => { await supabase.auth.signOut(); location.href = '/' }} className="block w-full px-4 py-3 text-left text-red-400">Keluar</button>
+          </div>
+        )}
         <div className="flex justify-around p-2">
           {grup.map(([n, I, w, isi]) => (
             <button key={n} onClick={() => isi.length === 1 ? pilih(isi[0]) : setLaci(laci === n ? null : n)} className="flex min-w-0 flex-1 flex-col items-center gap-1">
@@ -165,6 +173,10 @@ export default function Dashboard() {
               <span className={`truncate text-[10px] ${isi.includes(menu) ? 'font-semibold text-[#f59e0b]' : 'text-white/50'}`}>{n === 'Web Content' ? 'Konten' : n}</span>
             </button>
           ))}
+          <button onClick={() => setLaci(laci === 'Saya' ? null : 'Saya')} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+            <span className={`rounded-xl p-2 ${laci === 'Saya' || menu === 'Pengaturan' ? 'bg-gradient-to-br from-blue-500 to-violet-500' : 'text-white/50'}`}><User className="h-5 w-5" /></span>
+            <span className="text-[10px] text-white/50">Saya</span>
+          </button>
         </div>
       </nav>
 
@@ -181,17 +193,6 @@ export default function Dashboard() {
             <Bell className="h-5 w-5 text-white/70" />
             {admin && antrean.length > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#f59e0b] px-1.5 text-xs font-bold text-black">{antrean.length}</span>}
           </button>
-          <div className="relative">
-          <button aria-label="Menu profil" onClick={() => setProfil(!profil)} className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold">{huruf}</button>
-            {profil && (
-              <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/10 bg-[#1e293b] p-2 text-sm shadow-2xl">
-                <p className="border-b border-white/10 px-3 py-2 font-semibold">{saya.nama || saya.email}<small className="block text-[#f59e0b]">{PC}</small></p>
-                {aktif && <button className="block w-full rounded-lg px-3 py-2 text-left hover:bg-white/10" onClick={() => { pilih('Pengaturan'); setProfil(false) }}>Profil dan Pengaturan</button>}
-                <button className="block w-full rounded-lg px-3 py-2 text-left text-red-400 hover:bg-white/10" onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}>Keluar</button>
-              </div>
-            )}
-          </div>
-          <div className="hidden sm:block"><p className="text-sm font-semibold">{saya.nama || 'Sahabat'}</p><p className="text-xs text-[#f59e0b]">{PC}</p></div>
         </header>
 
       <main key={menu} className="space-y-5 p-4 pb-28 md:p-8 md:pb-28 lg:pb-8">

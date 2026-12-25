@@ -1,5 +1,6 @@
 'use client'
 
+import { GraduationCap as IkonGraduationCap, ClipboardList as IkonClipboardList, HeartHandshake as IkonHeartHandshake, CalendarDays as IkonCalendarDays } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -187,10 +188,10 @@ export default function EventsSection() {
 
   const getCategoryIcon = (kategori: string | null) => {
     switch (kategori) {
-      case 'pelatihan': return '🎓'
-      case 'rapat': return '📋'
-      case 'kegiatan_sosial': return '🤝'
-      default: return '📅'
+      case 'pelatihan': return <IkonGraduationCap className="inline h-3.5 w-3.5" />
+      case 'rapat': return <IkonClipboardList className="inline h-3.5 w-3.5" />
+      case 'kegiatan_sosial': return <IkonHeartHandshake className="inline h-3.5 w-3.5" />
+      default: return <IkonCalendarDays className="inline h-3.5 w-3.5" />
     }
   }
 

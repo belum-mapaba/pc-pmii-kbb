@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Eye, ChevronRight, Clock, Bookmark, Share2, MessageCircle, PenTool } from 'lucide-react'
+import { Eye, ChevronRight, Clock, Bookmark, Share2, MessageCircle, PenTool, BookOpen, Flag, Building2, HeartHandshake, type LucideIcon } from 'lucide-react'
 
 interface Opini {
   id: string
@@ -36,12 +36,8 @@ const kategoriColors: Record<string, string> = {
   sosial: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
 }
 
-const kategoriIcons: Record<string, string> = {
-  keislaman: '🕌',
-  kebangsaan: '🇮🇩',
-  organisasi: '🏛️',
-  sosial: '🤝',
-}
+const kategoriIcons: Record<string, LucideIcon> = { keislaman: BookOpen, kebangsaan: Flag, organisasi: Building2, sosial: HeartHandshake }
+const Ikon = ({ k }: { k: string }) => { const I = kategoriIcons[k]; return I ? <I className="mr-1 inline h-3.5 w-3.5" /> : null }
 
 export default function OpiniSection() {
   const [opini, setOpini] = useState<Opini[]>([])
@@ -146,7 +142,7 @@ export default function OpiniSection() {
                     : 'bg-transparent border-white/20 text-white/70 hover:text-white hover:border-white/40'
                 }`}
               >
-                {kategori === 'semua' ? 'Semua' : `${kategoriIcons[kategori] || ''} ${kategori.charAt(0).toUpperCase() + kategori.slice(1)}`}
+                <Ikon k={kategori} />{kategori.charAt(0).toUpperCase() + kategori.slice(1)}
               </Button>
             ))}
           </motion.div>
@@ -216,7 +212,7 @@ export default function OpiniSection() {
                         </div>
                         {item.kategori && (
                           <Badge className={`${kategoriColors[item.kategori]} border text-[10px] px-2 py-0.5`}>
-                            {kategoriIcons[item.kategori]} {item.kategori}
+                            <Ikon k={item.kategori} />{item.kategori}
                           </Badge>
                         )}
                       </div>
@@ -288,12 +284,11 @@ export default function OpiniSection() {
             viewport={{ once: true }}
             className="text-center mt-10"
           >
-            <Button
-              variant="outline"
-              className="border-[#f59e0b]/30 text-[#f59e0b] hover:bg-[#f59e0b]/10 hover:border-[#f59e0b] group"
-            >
-              Lihat Semua Opini
-              <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+            <Button asChild variant="outline" className="border-[#f59e0b]/30 text-[#f59e0b] hover:bg-[#f59e0b]/10 hover:border-[#f59e0b] group">
+              <Link href="/opini">
+                Lihat Semua Opini
+                <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+              </Link>
             </Button>
           </motion.div>
         )}
