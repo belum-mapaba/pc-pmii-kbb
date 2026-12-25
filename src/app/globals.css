@@ -382,3 +382,14 @@ body{background:#0f172a}
 .dasbor button:active { transform: scale(.97) }
 @media (prefers-reduced-motion: reduce) { .dasbor * { animation: none !important; transition: none !important } }
 
+
+/* tema terang biru-kuning (menimpa gaya gelap lama) */
+body { background: #f4f6fb }
+.terang { background: #f4f6fb !important; background-image: none !important; color: #0f172a !important }
+.terang .text-white, .terang [class*="text-white/"] { color: #475569 }
+.terang h1, .terang h2, .terang h3, .terang b, .terang h2 .text-white, .terang h3.text-white { color: #0f1f4d }
+.terang [class*="bg-white/"], .terang [class*="bg-[#1e293b]"], .terang [class*="bg-[#0f172a]"], .terang [class*="from-[#"], .terang [class*="-900/"] { background: #fff !important }
+.terang [class*="border-white"], .terang [class*="border-t"] { border-color: #e2e8f0 !important }
+.terang input, .terang select, .terang textarea { background: #fff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important }
+.terang [class*="bg-[#f59e0b]"].text-white, .terang [class*="bg-blue-6"], .terang [class*="bg-purple-6"], .terang [class*="bg-emerald-6"], .terang [class*="bg-orange-5"], .terang [class*="bg-red-6"], .terang [class*="bg-gradient-to"]:not([class*="-900/"]):not([class*="from-[#"]), .terang [class*="bg-gradient-to"]:not([class*="-900/"]):not([class*="from-[#"]) * { color: #fff !important }
+.terang main .rounded-2xl { box-shadow: 0 2px 12px rgb(15 31 77 / .06) }

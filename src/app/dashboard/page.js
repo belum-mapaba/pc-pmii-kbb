@@ -7,6 +7,8 @@ import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText,
 import Unit from '@/components/Unit'
 import Akun from '@/components/Akun'
 import Ringkasan, { WARNA } from '@/components/Ringkasan'
+import Grafik from '@/components/Grafik'
+import Unggulan from '@/components/Unggulan'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -66,7 +68,7 @@ export default function Dashboard() {
     ...(aktif ? KONTEN : []),
     ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
     ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : []),
-    ...(aktif && ['superadmin', 'pc'].includes(saya.peran) ? ['Struktur Pengurus', 'Pesan Masuk'] : []),
+    ...(aktif && ['superadmin', 'pc'].includes(saya.peran) ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk'] : []),
     ...(aktif ? ['Pengaturan'] : [])]
   const antrean = akun.filter(a => a.status === 'menunggu' && a.id !== saya.id)
   const daftarUnit = unit.filter(u => u.tingkat === menu && di(u.induk_id))
@@ -78,7 +80,7 @@ export default function Dashboard() {
     ['Dashboard', LayoutGrid, 'from-orange-500 to-amber-500', ['Dashboard']],
     ['Account', UserCog, 'from-fuchsia-500 to-pink-500', ['Akun']],
     ['Database', Database, 'from-sky-500 to-cyan-500', LEVEL],
-    ['Web Content', Globe, 'from-emerald-500 to-teal-500', ['Kabar Pergerakan', 'Opini Kader', 'Struktur Pengurus', 'Pesan Masuk']],
+    ['Web Content', Globe, 'from-emerald-500 to-teal-500', ['Kabar Pergerakan', 'Opini Kader', 'Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk']],
     ['Activity', Activity, 'from-violet-500 to-purple-500', ['Class', 'Sertifikat']],
   ].map(([n, I, w, isi]) => [n, I, w, isi.filter(m => menus.includes(m))]).filter(g => g[3].length)
   const label = m => LEVEL.includes(m) ? `Data ${m}` : m === 'Dashboard' ? 'Overview' : m === 'Akun' ? 'Kelola Akun' : m
@@ -122,37 +124,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen dasbor bg-[#030712] text-white lg:flex">
-      <aside className={`sticky top-0 z-20 hidden h-screen shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[#0f172a] to-[#0b1026] transition-[width] duration-300 print:hidden lg:flex ${ciut ? 'w-20' : 'w-72'}`}>
-        <button aria-label={ciut ? 'Buka menu' : 'Tutup menu'} onClick={() => setCiut(!ciut)} style={{ top: 'calc(50% - 28px)' }} className="absolute left-full z-30 flex h-14 w-4 flex-col items-center justify-center gap-1 rounded-r-xl border border-l-0 border-white/10 bg-[#1e293b]">
-          {[0, 1, 2].map(i => <span key={i} className="h-1 w-1 rounded-full bg-white/50" />)}
-        </button>
-        <div className="flex items-center justify-center gap-3 border-b border-white/10 p-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-1.5"><img src="/logo-pmii.png" alt="Logo PMII" /></div>
-          {!ciut && <div className="flex-1"><p className="font-bold">PC PMII</p><p className="text-xs text-white/50">Kab. Bandung Barat</p></div>}
-        </div>
-        <nav className="flex-1 space-y-2 overflow-y-auto p-3">
-          {grup.map(([n, I, w, isi]) => (
-            <div key={n}>
-              <button title={n} onClick={() => ciut ? (isi.length === 1 ? pilih(isi[0]) : setCiut(false)) : setTutup(tutup.includes(n) ? tutup.filter(x => x !== n) : [...tutup, n])} className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-sm font-semibold hover:bg-white/5 ${ciut ? 'justify-center' : ''} ${isi.includes(menu) ? 'bg-white/5' : ''}`}>
-                <span className={`rounded-xl bg-gradient-to-br p-2 ${w}`}><I className="h-4 w-4" /></span>
-                {!ciut && <><span className="flex-1 text-left">{n}</span><ChevronDown className={`h-4 w-4 text-white/40 ${tutup.includes(n) ? '' : 'rotate-180'}`} /></>}
-              </button>
-              {!ciut && !tutup.includes(n) && (
-                <div className="ml-6 border-l border-white/10 pl-3">
-                  {isi.map(m => <button key={m} onClick={() => pilih(m)} className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm ${menu === m ? 'bg-gradient-to-r from-[#f59e0b]/25 to-transparent font-semibold text-[#f59e0b] shadow-[inset_3px_0_0_#f59e0b]' : 'text-white/60 hover:bg-white/5'}`}>{label(m)}</button>)}
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className={`m-3 flex items-center gap-3 rounded-2xl bg-white/5 p-2 ${ciut ? 'flex-col' : ''}`}>
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-500 text-sm font-bold">{huruf}</span>
-          {!ciut && <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{saya.nama || saya.email}</p><p className="text-xs text-emerald-400">● Online</p></div>}
-          {aktif && <button aria-label="Pengaturan" onClick={() => pilih('Pengaturan')}><Settings className="h-4 w-4 text-white/50" /></button>}
-          <button aria-label="Keluar" onClick={async () => { await supabase.auth.signOut(); location.href = '/' }}><LogOut className="h-4 w-4 text-red-400" /></button>
-        </div>
-      </aside>
+    <div className="min-h-screen dasbor terang min-h-screen">
 
       <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0f172a]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden">
         {laci && (
@@ -181,12 +153,25 @@ export default function Dashboard() {
       </nav>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/10 bg-[#0b1020]/95 px-4 py-3 print:hidden md:px-8">
+        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-[#fff] px-4 py-3 print:hidden md:px-8">
           
-          <div className="flex-1"><p className="font-bold">{judul(menu)}</p><p className="text-xs text-white/50">Home › {label(menu)}</p></div>
-          <div className="relative hidden lg:block">
+          <img src="/logo-pmii.png" alt="Logo PMII" className="h-9" />
+          <span className="flex-1 font-bold lg:flex-none">PMII Connect</span>
+          <nav className="hidden flex-1 flex-wrap justify-center gap-1 lg:flex">
+            {[...grup, ['Saya', User, '', aktif ? ['Pengaturan', 'Keluar'] : ['Keluar']]].map(([n, I, w, isi]) => (
+              <div key={n} className="relative">
+                <button aria-expanded={laci === n} onClick={() => isi.length === 1 && isi[0] !== 'Keluar' ? pilih(isi[0]) : setLaci(laci === n ? null : n)} className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${isi.includes(menu) ? 'bg-[#1e3a8a] text-[#fff]' : 'hover:bg-slate-100'}`}><I className="h-4 w-4" />{n}{isi.length > 1 && <ChevronDown className="h-3 w-3" />}</button>
+                {laci === n && (
+                  <div className="absolute left-0 top-full z-40 mt-2 w-56 rounded-2xl border border-slate-200 bg-[#fff] p-2 shadow-xl">
+                    {isi.map(m => <button key={m} onClick={async () => { if (m !== 'Keluar') return pilih(m); await supabase.auth.signOut(); location.href = '/' }} className={`block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 ${menu === m ? 'font-semibold text-[#b45309]' : ''}`}>{m === 'Keluar' ? m : label(m)}</button>)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </nav>
+          <div className="relative hidden xl:block">
             <Search className="absolute left-3 top-3 h-4 w-4 text-white/40" />
-            <input value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari menu..." className="w-72 rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm" />
+            <input value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari menu..." className="w-48 rounded-full border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm" />
             {hasil.length > 0 && <div className="absolute w-full rounded-xl border border-white/10 bg-[#1e293b] p-1">{hasil.map(m => <button key={m} onClick={() => pilih(m)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10">{label(m)}</button>)}</div>}
           </div>
           <button aria-label="Pendaftar menunggu" className="relative" onClick={() => pilih('Dashboard')}>
@@ -195,27 +180,22 @@ export default function Dashboard() {
           </button>
         </header>
 
-      <main key={menu} className="space-y-5 p-4 pb-28 md:p-8 md:pb-28 lg:pb-8">
+      <main key={menu} className="mx-auto max-w-7xl space-y-5 p-4 pb-28 md:p-8 md:pb-28 lg:pb-8">
         {menu === 'Dashboard' && (
-          <div className="sambutan flex flex-wrap items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-r from-[#1e293b]/80 via-[#0f172a]/80 to-[#1e293b]/80 p-6 md:p-8">
-            <div className="flex-1">
-              <p className="flex items-center gap-2 text-sm font-semibold text-[#f59e0b]"><Sparkles className="h-4 w-4" /> {PC} Dashboard</p>
-              <h1 className="mt-1 text-2xl font-bold md:text-3xl">Selamat Datang, <span className={WARNA[saya.peran]}>{saya.nama || 'Sahabat'}</span>!</h1>
-              <p className="mt-2 text-white/60">PC PMII Kabupaten Bandung Barat • {admin ? 'Kelola data organisasi' : nama(saya.unit_id)}</p>
-            </div>
-            {aktif && <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-400">● Sistem Aktif</span>}
-          </div>
+          <h1 className="text-3xl font-semibold">Selamat {new Date().getHours() < 11 ? 'pagi' : new Date().getHours() < 15 ? 'siang' : new Date().getHours() < 18 ? 'sore' : 'malam'}, {saya.nama || 'Sahabat'}!</h1>
         )}
+        {menu !== 'Dashboard' && <h1 className="text-2xl font-semibold">{judul(menu)}</h1>}
         {menu === 'Dashboard' && admin && (
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-            {statistik.map(([teks, n, I, latar, ikon, tujuan]) => (
-              <div key={teks} className={`statistik rounded-2xl border border-white/10 bg-gradient-to-br p-5 ${latar}`}>
-                <div className="flex justify-between"><div><p className="text-sm text-white/60">{teks}</p><p className="mt-1 text-4xl font-extrabold">{n}</p></div><span className={`h-fit rounded-2xl p-3 shadow-lg shadow-black/40 ${ikon}`}><I className="h-6 w-6" /></span></div>
-                {menus.includes(tujuan) && <button onClick={() => pilih(tujuan)} className="mt-3 flex items-center gap-1 text-sm text-white/60">Lihat detail <ArrowRight className="h-4 w-4" /></button>}
-              </div>
+          <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-slate-200 bg-[#fff] lg:grid-cols-4">
+            {statistik.map(([teks, n, I, , , tujuan]) => (
+              <button key={teks} disabled={!menus.includes(tujuan)} onClick={() => pilih(tujuan)} className="border-r border-slate-200 p-5 text-left">
+                <span className="flex items-center gap-2 text-sm text-slate-500"><I className="h-4 w-4" />{teks}</span><span className="mt-2 block text-4xl font-semibold">{n}</span>
+              </button>
             ))}
           </div>
         )}
+        {menu === 'Dashboard' && admin && <Grafik unit={unit} akun={akun} di={di} />}
+        {menu === 'Gambar Unggulan' && <Unggulan />}
 
         {menu === 'Dashboard' && ['baru', 'ditolak'].includes(saya.status) && (
           <form onSubmit={ajukan} className={`${kartu} max-w-md space-y-3`}>
@@ -257,7 +237,7 @@ export default function Dashboard() {
         {menu === 'Pesan Masuk' && <Pesan />}
         {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} />}
 
-        {menu === 'Dashboard' && aktif && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={[nama(saya.unit_id), nama(unit.find(u => u.id === saya.unit_id)?.induk_id)].filter(x => x !== '-').join(' • ')} />}
+        {menu === 'Dashboard' && aktif && !admin && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={[nama(saya.unit_id), nama(unit.find(u => u.id === saya.unit_id)?.induk_id)].filter(x => x !== '-').join(' • ')} />}
         {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} />}
         {menu === 'Akun' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
       </main>

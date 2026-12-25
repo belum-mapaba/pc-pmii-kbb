@@ -2,8 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import Navbar from '@/components/landing/Navbar'
-import Footer from '@/components/landing/Footer'
+import { Kepala as Navbar, Kaki as Footer } from '@/components/Kepala'
 
 export default function DaftarPublik({ judul, jenis, id }) {
   const [data, setData] = useState(null)
@@ -14,9 +13,9 @@ export default function DaftarPublik({ judul, jenis, id }) {
   }, [id, jenis])
 
   return (
-    <main className="min-h-screen bg-[#0f172a] text-white">
+    <main className="terang min-h-screen text-white">
       <Navbar />
-      <section className="mx-auto max-w-3xl space-y-4 px-4 pt-32 pb-24">
+      <section className="mx-auto max-w-3xl space-y-4 px-4 pt-8 pb-24">
         {judul && <h1 className="text-3xl font-bold">{judul}</h1>}
         {data?.length === 0 && <p className="text-white/60">Belum ada tulisan.</p>}
         {data?.map(t => (
