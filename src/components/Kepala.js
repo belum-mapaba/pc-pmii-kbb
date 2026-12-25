@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Mail, MapPin, Phone } from 'lucide-react'
 
 export function Kepala() {
   return (
@@ -17,5 +18,15 @@ export function Kepala() {
 }
 
 export function Kaki() {
-  return <footer className="bg-[#0f1f4d] px-4 py-10 text-center text-sm text-blue-100">© {new Date().getFullYear()} PC PMII Kabupaten Bandung Barat</footer>
+  return (
+    <footer className="bg-[#0f1f4d] px-4 py-10 text-center text-sm text-blue-100">
+      <p className="font-serif text-lg font-bold text-[#fff]">PC PMII Kabupaten Bandung Barat</p>
+      <div className="mt-3 flex flex-col items-center gap-2 md:flex-row md:justify-center md:gap-6">
+        <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#f59e0b]" />Jl. Raya Cihampelas, Bandung Barat</span>
+        <a href="mailto:pmii.bandungbarat@gmail.com" className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#f59e0b]" />pmii.bandungbarat@gmail.com</a>
+        <a href="tel:+628811335436" className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#f59e0b]" />08811335436</a>
+      </div>
+      <p className="mt-5 text-xs text-blue-200/70">© {new Date().getFullYear()} PMII Connect</p>
+    </footer>
+  )
 }

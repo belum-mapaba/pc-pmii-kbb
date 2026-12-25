@@ -26,22 +26,17 @@ const contactInfo = [
   {
     icon: <MapPin className="w-5 h-5" />,
     title: 'Alamat',
-    content: 'Jl. Raya Cihampelas No. 123, Cihampelas, Kabupaten Bandung Barat, Jawa Barat 40562',
+    content: 'Jl. Raya Cihampelas, Bandung Barat',
   },
   {
     icon: <Phone className="w-5 h-5" />,
     title: 'Telepon',
-    content: '+62 812-3456-7890',
+    content: '08811335436',
   },
   {
     icon: <Mail className="w-5 h-5" />,
     title: 'Email',
-    content: 'info@pmii-bandungbarat.or.id',
-  },
-  {
-    icon: <Clock className="w-5 h-5" />,
-    title: 'Jam Operasional',
-    content: 'Senin - Jumat: 08:00 - 17:00 WIB',
+    content: 'pmii.bandungbarat@gmail.com',
   },
 ]
 
@@ -171,7 +166,7 @@ export default function ContactSection() {
                         name="telepon"
                         value={formData.telepon}
                         onChange={handleChange}
-                        placeholder="+62 xxx-xxxx-xxxx"
+                        placeholder="08xx-xxxx-xxxx"
                         className="bg-[#0f172a] border-[#3b82f6]/20 text-white placeholder:text-white/40 focus:border-[#f59e0b]"
                       />
                     </div>
@@ -251,24 +246,7 @@ export default function ContactSection() {
               ))}
             </div>
 
-            {/* Social Media */}
-            <Card className="bg-[#1e293b] border-[#3b82f6]/20">
-              <CardContent className="p-6">
-                <h4 className="text-white font-semibold mb-4">Ikuti Kami</h4>
-                <div className="flex gap-3">
-                  {socialLinks.map((social, index) => (
-                    <Link
-                      key={index}
-                      href={social.href}
-                      className="bg-[#1e3a5f] hover:bg-[#3b82f6] p-3 rounded-lg text-white/80 hover:text-white transition-colors"
-                      aria-label={social.label}
-                    >
-                      {social.icon}
-                    </Link>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            
 
             {/* Map Placeholder */}
             <Card className="bg-[#1e293b] border-[#3b82f6]/20 overflow-hidden">
